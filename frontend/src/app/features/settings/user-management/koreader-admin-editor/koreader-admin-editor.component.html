@@ -1,0 +1,51 @@
+<ng-container *transloco="let t; prefix: 'settingsUsers.koreader'">
+<div class="koreader-editor">
+  @if (hasExistingUser()) {
+    <p class="koreader-status koreader-status-active">
+      <i class="pi pi-check-circle"></i>
+      {{ t('statusActive') }}
+    </p>
+  } @else if (!loading()) {
+    <p class="koreader-status koreader-status-none">
+      <i class="pi pi-info-circle"></i>
+      {{ t('statusNone') }}
+    </p>
+  }
+
+  <div class="koreader-form">
+    <div class="form-field">
+      <label for="koreader-username-{{userId}}">{{ t('username') }}</label>
+      <input
+        pInputText
+        id="koreader-username-{{userId}}"
+        [ngModel]="username()"
+        (ngModelChange)="username.set($event)"
+      />
+    </div>
+    <div class="form-field">
+      <label for="koreader-password-{{userId}}">{{ t('password') }}</label>
+      <div class="koreader-password-row">
+        <input
+          pInputText
+          id="koreader-password-{{userId}}"
+          [type]="showPassword() ? 'text' : 'password'"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+        />
+        <button type="button" class="koreader-password-toggle" (click)="togglePasswordVisibility()">
+          <i class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()"></i>
+        </button>
+      </div>
+    </div>
+    <p-button
+      [label]="t('save')"
+      icon="pi pi-check"
+      size="small"
+      [outlined]="true"
+      [loading]="saving()"
+      [disabled]="saving()"
+      (onClick)="save()">
+    </p-button>
+  </div>
+</div>
+</ng-container>

@@ -1,0 +1,404 @@
+<ng-container *transloco="let t; prefix: 'authorBrowser.detail'">
+  @if (loading()) {
+    <div class="loading-state">
+      <p-progressSpinner strokeWidth="4" fill="transparent" animationDuration=".8s">
+      </p-progressSpinner>
+      <p style="color: var(--primary-color);">{{ t('loading') }}</p>
+    </div>
+  }
+
+  @if (!loading() && author(); as author) {
+    <div class="author-wrapper">
+      <p-tabs [value]="tab" lazy="true" scrollable>
+        <p-tablist>
+          <p-tab value="books">
+            <i class="pi pi-user"></i>
+            {{ t('booksTab') }}
+          </p-tab>
+          @if (canEditMetadata) {
+            <p-tab value="edit">
+              <i class="pi pi-pencil"></i>
+              {{ t('editTab') }}
+            </p-tab>
+          }
+        </p-tablist>
+        <p-tabpanels class="tabpanels-responsive">
+          <p-tabpanel value="books">
+            <div class="author-header">
+              <div class="author-photo-section">
+                @if (hasPhoto) {
+                  <img
+                    [src]="photoUrl"
+                    class="author-photo-large"
+                    [alt]="author.name"
+                    (error)="onPhotoError()"/>
+                } @else {
+                  <div class="author-photo-placeholder-large">
+                    <i class="pi pi-user"></i>
+                  </div>
+                }
+              </div>
+              <div class="author-info">
+                <div class="author-title-row">
+                  <h2 class="author-title">{{ author.name }}</h2>
+                  @if (author.hidden) {
+                    <p-tag [value]="t('hiddenBadge')" icon="pi pi-eye-slash" severity="secondary"></p-tag>
+                  }
+                  @if (author.asin) {
+                    @if (isAudibleAsin(author.asin)) {
+                      <a [href]="'https://www.amazon.com/stores/author/' + author.asin + '/about'"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="asin-link">
+                        <p-tag [value]="'ASIN: ' + author.asin" severity="info"></p-tag>
+                      </a>
+                      <a [href]="'https://www.audible.com/author/' + author.asin"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="asin-link">
+                        <p-tag value="Audible" severity="warn"></p-tag>
+                      </a>
+                    } @else {
+                      <p-tag value="Hardcover" severity="info"></p-tag>
+                    }
+                  }
+                  @if (canEditMetadata) {
+                    <p-button
+                      [icon]="quickMatching ? 'pi pi-spin pi-spinner' : 'pi pi-bolt'"
+                      [outlined]="true"
+                      severity="warn"
+                      size="small"
+                      [disabled]="quickMatching"
+                      (onClick)="quickMatch()"
+                      [pTooltip]="t('quickMatchTooltip')"
+                      tooltipPosition="top">
+                    </p-button>
+                  }
+                  <p-button
+                    [icon]="togglingHidden() ? 'pi pi-spin pi-spinner' : (author.hidden ? 'pi pi-eye-slash' : 'pi pi-eye')"
+                    [outlined]="!author.hidden"
+                    [severity]="author.hidden ? 'secondary' : undefined"
+                    size="small"
+                    [disabled]="togglingHidden()"
+                    (onClick)="toggleHidden()"
+                    [pTooltip]="author.hidden ? t('unhideTooltip') : t('hideTooltip')"
+                    tooltipPosition="top">
+                  </p-button>
+                </div>
+
+                @if (author.description) {
+                  <div class="description-box">
+                    <div #descriptionContent
+                      [ngClass]="{'line-clamp-5': !isExpanded}"
+                      class="description-container">
+                      <div class="readonly-editor">{{ author.description }}</div>
+                    </div>
+                    @if (isExpanded || isOverflowing) {
+                      <p-button
+                        [label]="isExpanded ? t('showLess') : t('showMore')"
+                        [icon]="isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                        iconPos="right"
+                        size="small"
+                        text
+                        (click)="toggleExpand()">
+                      </p-button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (authorBooks(); as books) {
+              <div class="books-section">
+                <button type="button" class="section-title collapsible-header" (click)="toggleOwnedExpanded()">
+                  <i class="pi" [ngClass]="ownedExpanded() ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+                  {{ t('booksBy', {name: author.name}) }} ({{ books.length }})
+                </button>
+                @if (ownedExpanded()) {
+                  @if (books.length === 0) {
+                    <div class="empty-books">
+                      <i class="pi pi-book"></i>
+                      <p>{{ t('noBooksFound') }}</p>
+                    </div>
+                  } @else {
+                    <div #scrollElement class="author-books-scroller virtual-scroller">
+                      <div class="virtual-content" [style.height.px]="virtualGrid.virtualizer.getTotalSize()">
+                        @for (virtualItem of virtualGrid.virtualizer.getVirtualItems(); track virtualItem.key) {
+                          @if (books[virtualItem.index]; as book) {
+                            <div
+                              class="virtual-cell"
+                              [style.width.px]="virtualGrid.itemWidth()"
+                              [style.height.px]="virtualItem.size"
+                              [style.transform]="virtualGrid.itemTransform(virtualItem)">
+                              <div class="virtual-scroller-item"
+                                [style.width.px]="currentCardSize.width"
+                                [style.height.px]="currentCardSize.height">
+                                <app-book-card
+                                  [index]="virtualItem.index"
+                                  [book]="book"
+                                  [isSeriesCollapsed]="false"
+                                  [overlayPreferenceService]="bookCardOverlayPreferenceService">
+                                </app-book-card>
+                              </div>
+                            </div>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+
+            @if (watchedAuthor(); as watched) {
+              <div class="books-section missing-section">
+                <div class="missing-section-header">
+                  <button type="button" class="section-title collapsible-header" (click)="toggleMissingExpanded()">
+                    <i class="pi" [ngClass]="missingExpanded() ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+                    {{ t('missing.sectionTitle') }} ({{ missingBooks().length }})
+                  </button>
+                  <div class="missing-section-actions">
+                    <p-button
+                      [label]="t('missing.unwatch')"
+                      icon="pi pi-eye-slash"
+                      size="small"
+                      severity="secondary"
+                      text
+                      [loading]="unwatchingAuthor()"
+                      [disabled]="unwatchingAuthor()"
+                      (onClick)="unwatchThisAuthor()">
+                    </p-button>
+                  </div>
+                </div>
+                @if (missingExpanded()) {
+                  @if (loadingMissingBooks()) {
+                    <div class="loading-state">
+                      <p-progressSpinner strokeWidth="4" fill="transparent" animationDuration=".8s"></p-progressSpinner>
+                    </div>
+                  } @else if (missingBooks().length === 0) {
+                    <div class="empty-books">
+                      <i class="pi pi-check-circle"></i>
+                      <p>{{ t('missing.noneMissing') }}</p>
+                    </div>
+                  } @else {
+                    <div class="missing-filters">
+                      <input
+                        pInputText
+                        [ngModel]="missingSearchQuery()"
+                        (ngModelChange)="onMissingSearchInput($event)"
+                        [placeholder]="t('missing.searchPlaceholder')"
+                        class="missing-search-input"/>
+                      <p-select
+                        inputId="missing-language-filter"
+                        [options]="availableMissingLanguages()"
+                        [ngModel]="missingLanguageFilter()"
+                        (ngModelChange)="setMissingLanguageFilter($event)"
+                        optionLabel="label"
+                        optionValue="value"
+                        class="missing-language-select">
+                      </p-select>
+                    </div>
+                    @if (filteredMissingBooks().length === 0) {
+                      <div class="empty-books">
+                        <i class="pi pi-filter-slash"></i>
+                        <p>{{ t('missing.noResultsForFilter') }}</p>
+                      </div>
+                    }
+                    <div class="missing-books-grid">
+                      @for (book of filteredMissingBooks(); track book.externalBookId) {
+                        <div class="missing-book-card">
+                          <a
+                            class="missing-book-cover"
+                            [class.missing-book-cover-linked]="book.externalUrl"
+                            [href]="book.externalUrl || null"
+                            [attr.target]="book.externalUrl ? '_blank' : null"
+                            rel="noopener noreferrer"
+                            [pTooltip]="book.externalUrl ? t('missing.viewSource') : ''"
+                            tooltipPosition="top">
+                            @if (book.imageUrl) {
+                              <img [src]="book.imageUrl" [alt]="book.title" loading="lazy"/>
+                            } @else {
+                              <div class="missing-book-cover-placeholder">
+                                <i class="pi pi-book"></i>
+                              </div>
+                            }
+                            <span class="missing-book-provider-badge">{{ providerLabel(book) }}</span>
+                          </a>
+                          <div class="missing-book-title" [pTooltip]="book.title" tooltipPosition="top">{{ book.title }}</div>
+                          <div class="missing-book-actions">
+                            <p-button
+                              [label]="isWanted(book) ? t('missing.wanted') : t('missing.want')"
+                              [icon]="isWanted(book) ? 'pi pi-star-fill' : 'pi pi-star'"
+                              size="small"
+                              [severity]="isWanted(book) ? 'warn' : 'secondary'"
+                              [outlined]="!isWanted(book)"
+                              [loading]="isTogglingWanted(book)"
+                              [disabled]="isTogglingWanted(book)"
+                              [pTooltip]="t('missing.wantHint')"
+                              tooltipPosition="top"
+                              (onClick)="toggleWanted(book)">
+                            </p-button>
+                            <p-button
+                              [label]="isQueued(book) ? t('missing.queued') : t('missing.download')"
+                              [icon]="isQueued(book) ? 'pi pi-check' : 'pi pi-download'"
+                              size="small"
+                              severity="success"
+                              [outlined]="true"
+                              [loading]="isGrabbing(book)"
+                              [disabled]="isGrabbing(book) || isQueued(book)"
+                              (onClick)="grabBook(book)">
+                            </p-button>
+                            <p-button
+                              [label]="t('missing.dismiss')"
+                              icon="pi pi-times"
+                              size="small"
+                              severity="secondary"
+                              [outlined]="true"
+                              [loading]="isDismissing(book)"
+                              [disabled]="isDismissing(book)"
+                              (onClick)="dismissBook(book)">
+                            </p-button>
+                            <p-button
+                              [label]="t('missing.searchLocally')"
+                              icon="pi pi-search"
+                              size="small"
+                              severity="secondary"
+                              [outlined]="true"
+                              [loading]="isLocalSearching(book)"
+                              (onClick)="toggleLocalSearch(book)">
+                            </p-button>
+                          </div>
+                          <div class="missing-book-meta">
+                            @if (book.releaseDate) {
+                              <span>{{ book.releaseDate | date: 'yyyy' }}</span>
+                            }
+                            <p-tag [value]="languageLabel(book)" severity="secondary"></p-tag>
+                          </div>
+                          @if (isLocalSearchOpen(book)) {
+                            <div class="local-search-results">
+                              <div class="local-search-query-row">
+                                <input
+                                  pInputText
+                                  class="local-search-query-input"
+                                  [ngModel]="localSearchQuery()"
+                                  (ngModelChange)="onLocalSearchQueryInput($event)"
+                                  (keydown.enter)="searchLocalAgain(book)"
+                                />
+                                <p-button
+                                  [label]="t('missing.localSearch.search')"
+                                  icon="pi pi-search"
+                                  size="small"
+                                  [outlined]="true"
+                                  [loading]="isLocalSearching(book)"
+                                  [disabled]="isLocalSearching(book)"
+                                  (onClick)="searchLocalAgain(book)">
+                                </p-button>
+                              </div>
+                              @if (isLocalSearching(book)) {
+                                <div class="local-search-loading">
+                                  <p-progressSpinner strokeWidth="4" fill="transparent" animationDuration=".8s" [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
+                                </div>
+                              }
+                              @if (!isLocalSearching(book) && localSearchResultsFor(book).length === 0) {
+                                <p class="local-search-empty">{{ t('missing.localSearch.noResults') }}</p>
+                              }
+                              @for (candidate of localSearchResultsFor(book); track candidate.source + '-' + candidate.id) {
+                                <div class="local-search-candidate">
+                                  <div class="local-search-candidate-info">
+                                    <span class="local-search-candidate-title">{{ candidate.title }}</span>
+                                    @if (candidate.author) {
+                                      <span class="local-search-candidate-author">{{ candidate.author }}</span>
+                                    }
+                                    <p-tag
+                                      [value]="candidate.source === 'library' ? t('missing.localSearch.inLibrary') : t('missing.localSearch.inBookdrop')"
+                                      [severity]="candidate.source === 'library' ? 'success' : 'info'">
+                                    </p-tag>
+                                  </div>
+                                  @if (candidate.source === 'bookdrop') {
+                                    <p-button
+                                      [label]="isLocalCandidateChosen(candidate) ? t('missing.localSearch.chosen') : t('missing.localSearch.choose')"
+                                      icon="pi pi-check"
+                                      size="small"
+                                      severity="success"
+                                      [outlined]="true"
+                                      [loading]="isChoosingLocalCandidate(candidate)"
+                                      [disabled]="isChoosingLocalCandidate(candidate) || isLocalCandidateChosen(candidate)"
+                                      (onClick)="chooseLocalCandidate(candidate)">
+                                    </p-button>
+                                  }
+                                  @if (candidate.source === 'library' && !candidate.author) {
+                                    <p-button
+                                      [label]="isLocalCandidateReassigned(candidate) ? t('missing.localSearch.reassigned') : t('missing.localSearch.reassign')"
+                                      icon="pi pi-link"
+                                      size="small"
+                                      severity="success"
+                                      [outlined]="true"
+                                      [loading]="isReassigningLocalCandidate(candidate)"
+                                      [disabled]="isReassigningLocalCandidate(candidate) || isLocalCandidateReassigned(candidate)"
+                                      (onClick)="reassignLocalCandidate(candidate)">
+                                    </p-button>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            } @else {
+              <div class="books-section missing-section watch-prompt">
+                <p-button
+                  [label]="t('missing.watch')"
+                  icon="pi pi-eye"
+                  severity="secondary"
+                  [outlined]="true"
+                  [loading]="watchingAuthor()"
+                  [disabled]="watchingAuthor()"
+                  (onClick)="watchThisAuthor()">
+                </p-button>
+                <p class="watch-prompt-hint">{{ t('missing.watchHint') }}</p>
+              </div>
+            }
+          </p-tabpanel>
+
+          @if (canEditMetadata) {
+            <!-- Merged 18.08 (Sid: "ces trois onglets servent à rien, faut
+            regrouper") — Edit and Search were already two views of the
+            exact same state (both only ever emit into this page's own
+            `onAuthorUpdated`, no separate form to reconcile between them,
+            unlike the equivalent book screens), so combining them into one
+            tab is a pure navigation simplification, not a rewrite of
+            either component's own save/search logic. -->
+            <p-tabpanel value="edit">
+              <app-author-editor
+                [authorId]="author.id"
+                [author]="author"
+                (authorUpdated)="onAuthorUpdated($event)">
+              </app-author-editor>
+              <p-divider/>
+              <h3 class="match-section-title">{{ t('matchTab') }}</h3>
+              <app-author-match
+                [authorId]="author.id"
+                [authorName]="author.name"
+                (authorMatched)="onAuthorUpdated($event)">
+              </app-author-match>
+            </p-tabpanel>
+          }
+        </p-tabpanels>
+      </p-tabs>
+    </div>
+  }
+
+  <app-prowlarr-candidates-dialog
+    [visible]="prowlarrDialogOpen()"
+    (visibleChange)="closeProwlarrDialog()"
+    [bookTitle]="prowlarrDialogBook()?.title ?? ''"
+    [candidates]="prowlarrDialogCandidates()"
+    [grabbingGuid]="prowlarrGrabbingGuid()"
+    [grabbedGuid]="prowlarrGrabbedGuid()"
+    (choose)="grabCandidate($event)">
+  </app-prowlarr-candidates-dialog>
+</ng-container>

@@ -1,0 +1,19 @@
+{
+    "main": {
+        "pageTitle": "Dasbor",
+        "welcomeTitle": "Selamat Datang di Grimmory!",
+        "createLibrary": "",
+        "welcomeDescription": "",
+        "welcomeSubtitle": ""
+    },
+    "scroller": {
+        "recentlyAdded": "",
+        "noBooksFound": "",
+        "magicShelf": "",
+        "continueListening": "",
+        "discoverNew": "",
+        "default": "",
+        "loadError": "",
+        "continueReading": ""
+    }
+}

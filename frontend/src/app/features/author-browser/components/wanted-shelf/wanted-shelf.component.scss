@@ -1,0 +1,110 @@
+.wanted-shelf-page {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 1.5rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.wanted-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.wanted-title {
+  margin: 0;
+}
+
+.wanted-count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 0;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 0;
+  color: var(--color-text-muted);
+
+  i {
+    font-size: 2rem;
+  }
+}
+
+.wanted-search-input {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin-bottom: 1rem;
+}
+
+.wanted-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.625rem;
+}
+
+.wanted-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-raised, rgba(255, 255, 255, 0.04));
+}
+
+.wanted-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.wanted-card-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.wanted-card-author {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wanted-card-date {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.wanted-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.wanted-card-actions p-button {
+  flex: 1;
+  min-width: 0;
+
+  ::ng-deep .p-button {
+    width: 100%;
+  }
+}

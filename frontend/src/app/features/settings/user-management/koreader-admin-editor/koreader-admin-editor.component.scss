@@ -1,0 +1,62 @@
+.koreader-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.koreader-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin: 0;
+  font-size: 0.8125rem;
+
+  &.koreader-status-active {
+    color: var(--green-500);
+  }
+
+  &.koreader-status-none {
+    color: var(--text-color-secondary);
+  }
+}
+
+.koreader-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+
+  label {
+    font-size: 0.75rem;
+    color: var(--text-color-secondary);
+  }
+}
+
+.koreader-password-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.koreader-password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-color-secondary);
+  padding: 0;
+
+  i {
+    font-size: 0.875rem;
+  }
+}

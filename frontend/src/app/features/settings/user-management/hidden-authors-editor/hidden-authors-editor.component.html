@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; prefix: 'settingsUsers.hiddenAuthors'">
+<div class="hidden-authors-editor">
+  <div class="hidden-authors-search">
+    <input
+      pInputText
+      class="hidden-authors-search-input"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      [placeholder]="t('searchPlaceholder')"
+    />
+    @if (searchResults().length > 0) {
+      <div class="hidden-authors-search-results">
+        @for (author of searchResults(); track author.id) {
+          <button
+            type="button"
+            class="hidden-authors-search-result"
+            [disabled]="addingId() === author.id"
+            (click)="hideAuthor(author)">
+            {{ author.name }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (!loading() && hiddenAuthors().length === 0) {
+    <div class="empty-state">
+      <i class="pi pi-eye"></i>
+      <p>{{ t('emptyTitle') }}</p>
+    </div>
+  } @else {
+    <div class="hidden-authors-chips">
+      @for (author of hiddenAuthors(); track author.id) {
+        <div class="hidden-author-chip">
+          <span class="chip-value">{{ author.name }}</span>
+          <button
+            class="chip-remove"
+            [disabled]="removingId() === author.id"
+            (click)="unhideAuthor(author)">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>
+</ng-container>

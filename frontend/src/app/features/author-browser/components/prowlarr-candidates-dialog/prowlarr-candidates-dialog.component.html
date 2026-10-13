@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; prefix: 'authorBrowser.prowlarrDialog'">
+  <p-dialog
+    [header]="bookTitle ? (t('title') + ' — ' + bookTitle) : t('title')"
+    [visible]="visible"
+    (visibleChange)="visible = $event; visibleChange.emit($event)"
+    [modal]="true"
+    [style]="{width: '560px'}"
+    [closable]="true"
+    [dismissableMask]="true">
+
+    <div class="prowlarr-dialog-query-row">
+      <input
+        pInputText
+        class="prowlarr-dialog-query-input"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        (keydown.enter)="search()"
+        [placeholder]="t('queryPlaceholder')"
+      />
+      <p-button
+        [label]="t('search')"
+        icon="pi pi-search"
+        size="small"
+        [outlined]="true"
+        [loading]="searching()"
+        [disabled]="searching()"
+        (onClick)="search()">
+      </p-button>
+    </div>
+
+    @if (searchError()) {
+      <p class="prowlarr-dialog-empty">{{ t('searchFailed') }}</p>
+    } @else if (displayedCandidates().length === 0 && !searching()) {
+      <p class="prowlarr-dialog-empty">{{ t('noResults') }}</p>
+    } @else {
+      <div class="prowlarr-dialog-list">
+        @for (candidate of displayedCandidates(); track candidate.guid) {
+          <div class="prowlarr-dialog-candidate">
+            <div class="prowlarr-dialog-candidate-info">
+              <span class="prowlarr-dialog-candidate-title">{{ candidate.title }}</span>
+              <span class="prowlarr-dialog-candidate-meta">
+                {{ candidate.indexer }}
+                @if (candidate.seeders != null) {
+                  · {{ candidate.seeders }} {{ t('seeders') }}
+                }
+              </span>
+            </div>
+            <p-button
+              [label]="isGrabbed(candidate) ? t('chosen') : t('choose')"
+              icon="pi pi-download"
+              size="small"
+              severity="success"
+              [outlined]="true"
+              [loading]="isGrabbing(candidate)"
+              [disabled]="isGrabbing(candidate) || isGrabbed(candidate)"
+              (onClick)="onChoose(candidate)">
+            </p-button>
+          </div>
+        }
+      </div>
+    }
+  </p-dialog>
+</ng-container>

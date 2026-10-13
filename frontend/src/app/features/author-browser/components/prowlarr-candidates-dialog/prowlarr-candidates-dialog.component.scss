@@ -1,0 +1,56 @@
+.prowlarr-dialog-query-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.prowlarr-dialog-query-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.prowlarr-dialog-empty {
+  margin: 0;
+  padding: 1rem 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.prowlarr-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.prowlarr-dialog-candidate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-card), transparent 20%);
+}
+
+.prowlarr-dialog-candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.prowlarr-dialog-candidate-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prowlarr-dialog-candidate-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}

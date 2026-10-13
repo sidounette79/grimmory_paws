@@ -1,0 +1,83 @@
+<ng-container *transloco="let t; prefix: 'authorBrowser.wanted'">
+<div class="wanted-shelf-page">
+  <div class="wanted-header">
+    <h2 class="wanted-title">{{ t('pageTitle') }}</h2>
+    @if (books()) {
+      <span class="wanted-count">{{ t('count', {count: books()!.length}) }}</span>
+    }
+  </div>
+
+  @if (books() === null) {
+    <div class="loading-state">
+      <p-progressSpinner
+        [style]="{'width': '48px', 'height': '48px'}"
+        strokeWidth="3"
+        fill="transparent"
+        animationDuration="1.5s">
+      </p-progressSpinner>
+    </div>
+  } @else if (books()!.length === 0) {
+    <div class="empty-state">
+      <i class="pi pi-star" aria-hidden="true"></i>
+      <p>{{ t('empty') }}</p>
+    </div>
+  } @else {
+    <input
+      pInputText
+      class="wanted-search-input"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      [placeholder]="t('searchPlaceholder')"
+    />
+    @if (filteredBooks().length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <p>{{ t('noResultsForFilter') }}</p>
+      </div>
+    }
+    <div class="wanted-list">
+      @for (book of filteredBooks(); track book.externalBookId) {
+        <div class="wanted-card">
+          <div class="wanted-card-info">
+            <span class="wanted-card-title">{{ book.title }}</span>
+            <span class="wanted-card-author">{{ book.authorName }}</span>
+            @if (book.releaseDate) {
+              <span class="wanted-card-date">{{ book.releaseDate }}</span>
+            }
+          </div>
+          <div class="wanted-card-actions">
+            <p-button
+              [label]="t('retrySearch')"
+              icon="pi pi-search"
+              size="small"
+              severity="secondary"
+              [loading]="isSearching(book)"
+              [disabled]="isSearching(book) || isRemoving(book)"
+              (onClick)="retrySearch(book)">
+            </p-button>
+            <p-button
+              [label]="t('remove')"
+              icon="pi pi-star-fill"
+              size="small"
+              severity="warn"
+              [loading]="isRemoving(book)"
+              [disabled]="isRemoving(book) || isSearching(book)"
+              (onClick)="removeFromWanted(book)">
+            </p-button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <app-prowlarr-candidates-dialog
+    [visible]="prowlarrDialogOpen()"
+    (visibleChange)="closeProwlarrDialog()"
+    [bookTitle]="prowlarrDialogBook()?.title ?? ''"
+    [candidates]="prowlarrDialogCandidates()"
+    [grabbingGuid]="prowlarrGrabbingGuid()"
+    [grabbedGuid]="prowlarrGrabbedGuid()"
+    (choose)="grabCandidate($event)">
+  </app-prowlarr-candidates-dialog>
+</div>
+</ng-container>
