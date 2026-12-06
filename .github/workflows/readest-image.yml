@@ -1,0 +1,41 @@
+name: Build Readest Docker image
+
+# Readest = client web de Grimmory (sous-dossier readest/). Jamais de build
+# sur un NAS : l'image est construite ici puis publiée en release (tar.gz).
+# Filtré sur readest/** pour ne pas se déclencher avec les changements Grimmory.
+
+on:
+  push:
+    paths:
+      - "readest/**"
+      - ".github/workflows/readest-image.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        working-directory: readest
+        run: |
+          docker build -f Dockerfile --target production-stage \
+            --build-arg NEXT_PUBLIC_APP_PLATFORM=web \
+            --build-arg NEXT_PUBLIC_API_BASE_URL=https://readest.sidounette.ch \
+            -t readest-client:latest .
+
+      - name: Save and compress image
+        run: docker save readest-client:latest | gzip > readest-client-${{ github.run_number }}.tar.gz
+
+      - name: Publish image as a numbered GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "readest-build-${{ github.run_number }}" \
+            "readest-client-${{ github.run_number }}.tar.gz" \
+            --title "Readest Docker image, build ${{ github.run_number }}" \
+            --notes "Build automatique du commit ${{ github.sha }}. Déploiement : curl -L -o image.tar.gz <asset_url> && gunzip -c image.tar.gz | docker load"

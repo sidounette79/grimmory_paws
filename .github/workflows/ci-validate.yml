@@ -8,6 +8,8 @@ on:
   push:
     branches:
       - develop
+    paths-ignore:
+      - "readest/**"
 
 jobs:
   upload-event-file:

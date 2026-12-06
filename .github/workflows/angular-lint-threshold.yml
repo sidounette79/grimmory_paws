@@ -9,6 +9,8 @@ on:
     branches:
       - develop
       - main
+    paths-ignore:
+      - "readest/**"
   workflow_dispatch:
 
 jobs:
