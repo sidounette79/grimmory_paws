@@ -461,6 +461,8 @@ export interface SystemSettings {
 
   kosync: KOSyncSettings;
   grimmory: GrimmorySettings;
+  /** Auteurs masqués localement (normalisés), pour les appareils sans accès Grimmory. */
+  localHiddenAuthors?: string[];
   readwise: ReadwiseSettings;
   hardcover: HardcoverSettings;
   /** Optional by design — see {@link ReadestCloudSettings}. Never defaulted. */

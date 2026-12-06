@@ -1027,10 +1027,10 @@ const Bookshelf: React.FC<BookshelfProps> = ({
                 onClick={() => {
                   const name = authorToHide;
                   setAuthorToHide(null);
-                  void handleToggleAuthorHidden?.(name, true);
+                  void handleToggleAuthorHidden?.(name, !isAuthorHidden?.(name));
                 }}
               >
-                {_('Hide Author')}
+                {isAuthorHidden?.(authorToHide) ? _('Unhide Author') : _('Hide Author')}
               </button>
             </div>
           </div>

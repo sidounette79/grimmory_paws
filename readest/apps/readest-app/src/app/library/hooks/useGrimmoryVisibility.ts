@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AppService } from '@/types/system';
 import type { SystemSettings } from '@/types/settings';
 import type { Book } from '@/types/book';
+import { useEnv } from '@/context/EnvContext';
+import { useSettingsStore } from '@/store/settingsStore';
 import { GrimmoryClient } from '@/services/grimmory/GrimmoryClient';
 import { getGrimmoryHashByBookId, getGrimmoryIdForHash } from '@/services/grimmory/sourceMap';
 import { normalizeGrimmoryTitle } from '@/services/grimmory/autoImport';
@@ -34,6 +36,12 @@ export const useGrimmoryVisibility = (
   appService: AppService | null,
   settings: SystemSettings,
 ): UseGrimmoryVisibilityResult => {
+  const { envConfig } = useEnv();
+  const { setSettings, saveSettings } = useSettingsStore();
+  const localHidden = useMemo(
+    () => new Set((settings.localHiddenAuthors ?? []).map((n) => normalizeGrimmoryTitle(n))),
+    [settings.localHiddenAuthors],
+  );
   const [hiddenAuthorNames, setHiddenAuthorNames] = useState<Set<string>>(new Set());
   const [revealedBookHashes, setRevealedBookHashes] = useState<Set<string>>(new Set());
 
@@ -71,8 +79,11 @@ export const useGrimmoryVisibility = (
   }, [refresh]);
 
   const authorNameIsHidden = useCallback(
-    (authorName: string) => hiddenAuthorNames.has(normalizeGrimmoryTitle(authorName)),
-    [hiddenAuthorNames],
+    (authorName: string) => {
+      const key = normalizeGrimmoryTitle(authorName);
+      return hiddenAuthorNames.has(key) || localHidden.has(key);
+    },
+    [hiddenAuthorNames, localHidden],
   );
 
   const isBookHiddenForBrowsing = useCallback(
@@ -83,14 +94,23 @@ export const useGrimmoryVisibility = (
 
   const toggleAuthorHidden = useCallback(
     async (authorName: string, hidden: boolean) => {
-      if (!settings.grimmory?.accessToken) return;
+      if (!settings.grimmory?.accessToken) {
+        const key = normalizeGrimmoryTitle(authorName);
+        const next = new Set(localHidden);
+        if (hidden) next.add(key);
+        else next.delete(key);
+        const newSettings = { ...settings, localHiddenAuthors: Array.from(next) };
+        setSettings(newSettings);
+        await saveSettings(envConfig, newSettings);
+        return;
+      }
       const client = new GrimmoryClient(settings.grimmory);
       const authorId = await client.getAuthorIdByName(authorName);
       if (authorId == null) return;
       await client.setAuthorHidden(authorId, hidden);
       await refresh();
     },
-    [settings.grimmory, refresh],
+    [settings, localHidden, setSettings, saveSettings, envConfig, refresh],
   );
 
   const toggleBookRevealed = useCallback(

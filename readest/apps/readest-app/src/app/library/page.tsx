@@ -1690,8 +1690,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
               : undefined
           }
           onToggleAuthorHidden={
-            currentSeriesAuthorGroup.groupBy === LibraryGroupByType.Author &&
-            settings.grimmory?.accessToken
+            currentSeriesAuthorGroup.groupBy === LibraryGroupByType.Author
               ? () =>
                   grimmoryVisibility.toggleAuthorHidden(
                     currentSeriesAuthorGroup.groupName,
@@ -1735,9 +1734,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
                 isBookHiddenForBrowsing={grimmoryVisibility.isBookHiddenForBrowsing}
                 isAuthorHidden={grimmoryVisibility.authorNameIsHidden}
                 handleToggleBookRevealed={grimmoryVisibility.toggleBookRevealed}
-                handleToggleAuthorHidden={
-                  settings.grimmory?.accessToken ? grimmoryVisibility.toggleAuthorHidden : undefined
-                }
+                handleToggleAuthorHidden={grimmoryVisibility.toggleAuthorHidden}
               />
             </div>
           </div>
