@@ -89,6 +89,7 @@ interface BookshelfProps {
   isBookHiddenForBrowsing?: (book: Book) => boolean;
   isAuthorHidden?: (authorName: string) => boolean;
   handleToggleBookRevealed?: (book: Book, revealed: boolean) => Promise<void>;
+  handleToggleAuthorHidden?: (authorName: string, hidden: boolean) => Promise<void>;
 }
 
 /**
@@ -191,8 +192,10 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   isBookHiddenForBrowsing,
   isAuthorHidden,
   handleToggleBookRevealed,
+  handleToggleAuthorHidden,
 }) => {
   const _ = useTranslation();
+  const [authorToHide, setAuthorToHide] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { envConfig, appService } = useEnv();
@@ -942,6 +945,11 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           handleUpdateReadingStatus={handleUpdateReadingStatus}
           handleToggleWantToRead={handleToggleWantToRead}
           isAuthorHidden={isAuthorHidden}
+          onRequestHideAuthor={
+            groupBy === LibraryGroupByType.Author && handleToggleAuthorHidden
+              ? setAuthorToHide
+              : undefined
+          }
           isBookHiddenForBrowsing={isBookHiddenForBrowsing}
           handleToggleBookRevealed={handleToggleBookRevealed}
           transferProgress={
@@ -975,6 +983,8 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       isAuthorHidden,
       isBookHiddenForBrowsing,
       handleToggleBookRevealed,
+      handleToggleAuthorHidden,
+      groupBy,
     ],
   );
 
@@ -998,6 +1008,34 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       aria-label={_('Bookshelf')}
       className='bookshelf min-h-0 flex-grow focus:outline-none'
     >
+      {authorToHide && (
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+          onClick={() => setAuthorToHide(null)}
+        >
+          <div
+            className='bg-base-100 flex w-full max-w-sm flex-col gap-4 rounded-xl p-5 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='text-base font-semibold'>{authorToHide}</div>
+            <div className='flex gap-2'>
+              <button className='btn btn-ghost flex-1' onClick={() => setAuthorToHide(null)}>
+                {_('Cancel')}
+              </button>
+              <button
+                className='btn btn-primary flex-1'
+                onClick={() => {
+                  const name = authorToHide;
+                  setAuthorToHide(null);
+                  void handleToggleAuthorHidden?.(name, true);
+                }}
+              >
+                {_('Hide Author')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div ref={osRootRef} data-overlayscrollbars-initialize='' className='h-full'>
         {hasItems && isGridMode && (
           <VirtuosoGrid<unknown, BookshelfListContext>

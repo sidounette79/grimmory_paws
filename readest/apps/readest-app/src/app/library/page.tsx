@@ -1735,6 +1735,9 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
                 isBookHiddenForBrowsing={grimmoryVisibility.isBookHiddenForBrowsing}
                 isAuthorHidden={grimmoryVisibility.authorNameIsHidden}
                 handleToggleBookRevealed={grimmoryVisibility.toggleBookRevealed}
+                handleToggleAuthorHidden={
+                  settings.grimmory?.accessToken ? grimmoryVisibility.toggleAuthorHidden : undefined
+                }
               />
             </div>
           </div>

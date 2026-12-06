@@ -114,6 +114,7 @@ interface BookshelfItemProps {
   isAuthorHidden?: (authorName: string) => boolean;
   isBookHiddenForBrowsing?: (book: Book) => boolean;
   handleToggleBookRevealed?: (book: Book, revealed: boolean) => Promise<void>;
+  onRequestHideAuthor?: (authorName: string) => void;
 }
 
 const BookshelfItem: React.FC<BookshelfItemProps> = ({
@@ -138,6 +139,7 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
   isAuthorHidden,
   isBookHiddenForBrowsing,
   handleToggleBookRevealed,
+  onRequestHideAuthor,
 }) => {
   const _ = useTranslation();
   const { appService } = useEnv();
@@ -413,6 +415,10 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
   const { pressing, handlers } = useLongPress(
     {
       onLongPress: () => {
+        if (onRequestHideAuthor && !('format' in item)) {
+          onRequestHideAuthor((item as BooksGroup).name);
+          return;
+        }
         handleSelectItem();
       },
       onTap: () => {
@@ -421,12 +427,14 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
       onContextMenu: (e) => {
         if (appService?.hasContextMenu) {
           handleContextMenu({ x: e.clientX, y: e.clientY });
+        } else if (onRequestHideAuthor && !('format' in item)) {
+          onRequestHideAuthor((item as BooksGroup).name);
         } else if (appService?.isAndroidApp) {
           handleSelectItem();
         }
       },
     },
-    [isSelectMode, handleSelectItem, handleOpenItem, handleContextMenu],
+    [isSelectMode, handleSelectItem, handleOpenItem, handleContextMenu, onRequestHideAuthor, item],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
